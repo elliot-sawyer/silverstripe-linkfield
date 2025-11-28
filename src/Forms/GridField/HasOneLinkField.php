@@ -4,11 +4,12 @@ namespace gorriecoe\LinkField\Forms;
 
 use gorriecoe\LinkField\Forms\GridField\GridFieldHasOneDeleteButton;
 use gorriecoe\LinkField\Forms\GridField\GridFieldLinkDetailForm;
+use SilverShop\HasOneField\HasOneButtonField;
 use SilverShop\HasOneField\GridFieldHasOneButtonRow;
 use SilverShop\HasOneField\GridFieldHasOneEditButton;
 use SilverShop\HasOneField\GridFieldSummaryField;
-use SilverShop\HasOneField\HasOneButtonField;
 use SilverStripe\Core\Convert;
+use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Forms\GridField\GridFieldConfig;
 use SilverStripe\ORM\DataObject;
 
@@ -85,26 +86,24 @@ class HasOneLinkField extends HasOneButtonField
      * {@inheritdoc}
      * @see \SilverStripe\Forms\FormField::validate()
      */
-    public function validate($validator)
+    public function validate(): ValidationResult
     {
-        $valid = parent::validate($validator);
-        if ($valid) {
-            $result = $this->getRecord()->validate();
-            $valid = $result->isValid();
-            foreach ($result->getMessages() as $message) {
-                $validator->validationError($this->getName(), $message);
-            }
+        $result = parent::validate();
+
+        if ($result->isValid()) {
+            $result->combineAnd($this->getRecord()->validate());
         }
-        if ($valid && $validator->fieldIsRequired($this->getName()) && !$this->getRecord()->Type) {
-            $valid = false;
+
+        if ($result->isValid() && $this->getForm()->getValidator()->fieldIsRequired($this->getName()) && !$this->getRecord()->Type) {
 
             $errorMessage = _t('SilverStripe\\Forms\\Form.FIELDISREQUIRED', '{name} is required', [
                 'name' => strip_tags('"' . ($this->Title() ?: $this->getName()) . '"'),
             ]);
 
-            $validator->validationError($this->getName(), $errorMessage, 'required');
+            $result->addFieldError($this->getName(), $errorMessage, 'required');
         }
-        return $valid;
+
+        return $result;
     }
 
     /**
