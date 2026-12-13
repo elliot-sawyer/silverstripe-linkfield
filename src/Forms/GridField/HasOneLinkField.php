@@ -94,7 +94,7 @@ class HasOneLinkField extends HasOneButtonField
             $result->combineAnd($this->getRecord()->validate());
         }
 
-        if ($result->isValid() && $this->getForm()->getValidator()->fieldIsRequired($this->getName()) && !$this->getRecord()->Type) {
+        if ($result->isValid() && $this->getForm()->getValidator()?->fieldIsRequired($this->getName()) && !$this->getRecord()->Type) {
 
             $errorMessage = _t('SilverStripe\\Forms\\Form.FIELDISREQUIRED', '{name} is required', [
                 'name' => strip_tags('"' . ($this->Title() ?: $this->getName()) . '"'),
