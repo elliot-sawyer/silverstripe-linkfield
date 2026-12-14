@@ -19,6 +19,8 @@ use SilverStripe\Forms\GridField\GridFieldDataColumns;
 use SilverStripe\Control\HTTPRequest;
 use Symbiote\GridFieldExtensions\GridFieldOrderableRows;
 use SilverShop\HasOneField\HasOneButtonField;
+use SilverStripe\Core\Validation\ValidationResult;
+
 
 /**
  * LinkField
@@ -145,7 +147,6 @@ class LinkField extends FormField
             case 'many':
                 return $this->getManyField()->handleRequest($request);
         }
-
     }
 
     /**
@@ -184,8 +185,8 @@ class LinkField extends FormField
             $this->title,
             $this->linkConfig
         )
-        ->setForm($this->Form)
-        ->addExtraClass('linkfield__button');
+            ->setForm($this->Form)
+            ->addExtraClass('linkfield__button');
 
         $this->extend('updateHasOneField', $field);
 
@@ -266,9 +267,8 @@ class LinkField extends FormField
         return $this->linkConfig;
     }
 
-    public function validate($validator)
+    public function validate(): ValidationResult
     {
-        $valid = $this->Field()->validate($validator);
-        return $valid;
+        return parent::validate()->combineAnd($this->Field()->validate());
     }
 }
